@@ -21,6 +21,10 @@ print(account.name)
 
 See https://docs.blueticks.co for full documentation.
 
+## Pricing
+
+The API runs on a cloud WhatsApp number that stays connected 24/7, linked to your own WhatsApp. Plans start at $15 a month for 1 number ($39 for 3 numbers, $99 for 10; yearly is 20% off). The 7-day free trial needs no card and covers 1 number and up to 3 chats. Details: https://dev.blueticks.co/pricing
+
 ## Migrating from 3.x → 4.0
 
 The backend renamed the queued-send domain on the wire: `POST/GET/PATCH /v1/messages*` → `POST/GET/PATCH /v1/scheduled-messages*`. To match, the SDK has dropped the `client.messages` resource and moved every queued-send method onto `client.scheduled_messages`. The legacy `client.messages.send(...)` is renamed to `client.scheduled_messages.create(...)`.
