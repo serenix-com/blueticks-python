@@ -7,6 +7,9 @@ All notable changes to `blueticks` will be documented in this file. This project
 
 ### Fixed
 
+- A POST whose answer was lost (timeout, dropped connection) was sent again without an
+  idempotency key, so a message could go out twice. Every POST now carries one automatic
+  key, the same on all retries of that call. A key you pass yourself is used instead.
 - `WebhookEvent.idempotency_key`: the verified event now keeps the payload's `idempotency_key` (it was dropped).
 
 ## 4.1.0 — 2026-11-07
