@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import random
 import time
+import uuid
 from typing import Any
 
 import httpx
@@ -18,6 +19,8 @@ _IDEMPOTENT_METHODS = {"GET", "HEAD", "OPTIONS", "DELETE", "PATCH", "PUT"}
 # partial updates as idempotent in practice. Matches Stripe/OpenAI convention.
 _BACKOFF_BASE_SECONDS = 0.5
 _BACKOFF_CAP_SECONDS = 8.0
+# Marks a key this package made, so the server can tell it from a caller's own key.
+_AUTO_KEY_PREFIX = "bt-auto-"
 
 
 class Transport:
@@ -67,10 +70,17 @@ class Transport:
         }
         if body is not None:
             headers["Content-Type"] = "application/json"
+        # An automatic key does not count here: 5xx/429 retries of a POST still need
+        # the caller's own key.
+        is_idempotent = method in _IDEMPOTENT_METHODS or idempotency_key is not None
+
+        # A POST is re-sent when its answer is lost, and the server may already have
+        # acted on it. One key per call, the same on every attempt, lets the server
+        # see the repeat.
+        if not idempotency_key and method == "POST":
+            idempotency_key = f"{_AUTO_KEY_PREFIX}{uuid.uuid4()}"
         if idempotency_key:
             headers["Idempotency-Key"] = idempotency_key
-
-        is_idempotent = method in _IDEMPOTENT_METHODS or idempotency_key is not None
 
         attempt = 0
         while True:
